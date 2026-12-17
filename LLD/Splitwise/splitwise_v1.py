@@ -143,9 +143,9 @@ class ExpenseService:
     def print_balances(self):
         with self._lock:
             for debitor_id, peers in self.balance.items():
-                for peer_id, amt in peers.items():
+                for creditor_id, amt in peers.items():
                     if amt > 0:
-                        print(f"{self.users[peer_id].name, peer_id} owes {self.users[debitor_id].name, debitor_id}: Rs. {amt:.2f}")
+                        print(f"{self.users[creditor_id].name, creditor_id} owes {self.users[debitor_id].name, debitor_id}: Rs. {amt:.2f}")
 
 
 
