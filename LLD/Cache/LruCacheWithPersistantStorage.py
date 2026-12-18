@@ -47,7 +47,7 @@ class LRUCache:
         self._db = db
 
     def __str__(self):
-        tmp = self._head
+        tmp = self._head.next
         res = []
         while tmp and tmp!=self._tail:
             res.append(f'({tmp.key}, {tmp.value}) ')
