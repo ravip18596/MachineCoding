@@ -1,10 +1,10 @@
 """
  Here is how the data structures interact:
  1. key_map (Hashmap): Maps key -> Node.
- 2. This gives us $O(1)$ access to any node.freq_map (Hashmap): Maps frequency -> Doubly Linked List.
- 3. Every time a node's frequency increases, we move it from the DLL at freq to the DLL at freq + 1.min_freq (Integer):
-
-Tracks the lowest frequency currently in the cache so we can find the eviction candidate in O(1) time without scanning freq_map.
+ 2. This gives us $O(1)$ access to any node.
+ 3. freq_map (Hashmap): Maps frequency -> Doubly Linked List.
+ 4. Every time a node's frequency increases, we move it from the DLL at freq to the DLL at freq + 1.
+ 5. min_freq (Integer): Tracks the lowest frequency currently in the cache so we can find the eviction candidate in O(1) time without scanning freq_map.
 
 LFU Internal Structure
 
