@@ -1,7 +1,7 @@
 import threading
 import time
+import uuid
 from abc import ABC, abstractmethod
-from collections import defaultdict
 from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import Dict, Set, Tuple, Union
@@ -48,19 +48,21 @@ class ParkingLot:
 class PaymentReceipt:
     amt: float
     floor_id: int
+    slot_id: int
     payment_status: PaymentStatus = PaymentStatus.SUCCESS
+    id: str = field(default_factory=lambda: uuid.uuid4().hex)
 
 
 class PaymentStrategy(ABC):
     @abstractmethod
-    def pay(self, amt: float, floor_id) -> PaymentReceipt: pass
+    def pay(self, amt: float, floor_id, slot_id) -> PaymentReceipt: pass
 
 @dataclass
 class UPIPaymentStrategy(PaymentStrategy):
     vpa: str
 
-    def pay(self, amt: float, floor_id) -> PaymentReceipt:
-        receipt = PaymentReceipt(amt=amt, floor_id=floor_id)
+    def pay(self, amt: float, floor_id, slot_id) -> PaymentReceipt:
+        receipt = PaymentReceipt(amt=amt, floor_id=floor_id, slot_id=slot_id)
         print(f"[PG] Payment of amt: {amt} successful to upi address. {self.vpa}")
         return receipt
 
@@ -102,8 +104,8 @@ class SlotBookingService:
              slot.parking_state = ParkingState.BOOKED
 
         rate = VehicleRate.TWO_WHEELER.value if vehicle_type == VehicleType.TWO_WHEELER else VehicleRate.FOUR_WHEELER.value
-        amt = self.default_parking_time * rate
-        receipt = self.payment_strategy.pay(amt, floor_id)
+        amt = round(self.default_parking_time * rate, 2)
+        receipt = self.payment_strategy.pay(amt, floor_id, slot_id)
         # vehicle
         return slot, receipt
 
@@ -122,7 +124,7 @@ class SlotBookingService:
                 raise ValueError("Release request invalid. Seat is not booked.")
 
             rate = VehicleRate.TWO_WHEELER.value if slot.vehicle_type == VehicleType.TWO_WHEELER else VehicleRate.FOUR_WHEELER.value
-            pending_amt = t * rate
+            pending_amt = round(t * rate, 2)
             slot.expires_at = 0.0
             slot.vehicle_no = 'empty'
             slot.parking_state = ParkingState.EMPTY
@@ -137,7 +139,7 @@ class SlotBookingService:
                     if slots+1 <= self.num_slots:
                         self.floor_queue[i] = (fid, slots+1)
 
-        receipt = self.payment_strategy.pay(pending_amt, floor_id=floor_id)
+        receipt = self.payment_strategy.pay(pending_amt, floor_id=floor_id, slot_id=slot_id)
         return receipt
 
 
