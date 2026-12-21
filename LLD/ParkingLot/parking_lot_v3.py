@@ -81,12 +81,6 @@ class SlotBookingService:
             raise ValueError("All slots are booked")
 
         floor_id, slots = self.floor_queue[-1]
-        if slots > 1:
-            slots -= 1
-            self.floor_queue[-1] = (floor_id, slots)
-        elif slots == 1:
-            self.floor_queue.pop()
-
         floor = self.parking_lot.floor_map[floor_id]
         now = time.time()
         with floor._lock:
@@ -102,11 +96,17 @@ class SlotBookingService:
              slot.vehicle_no = vehicle_no
              slot.expires_at = now + self.default_parking_time
              slot.parking_state = ParkingState.BOOKED
+             # when vehicle is parked at the slot then update the floor_queue
+             if slots > 1:
+                 slots -= 1
+                 self.floor_queue[-1] = (floor_id, slots)
+             elif slots == 1:
+                 self.floor_queue.pop()
+
 
         rate = VehicleRate.TWO_WHEELER.value if vehicle_type == VehicleType.TWO_WHEELER else VehicleRate.FOUR_WHEELER.value
         amt = round(self.default_parking_time * rate, 2)
         receipt = self.payment_strategy.pay(amt, floor_id, slot_id)
-        # vehicle
         return slot, receipt
 
     def release_slot(self, slot_id: int, floor_id: int) -> Union[PaymentReceipt, None]:
