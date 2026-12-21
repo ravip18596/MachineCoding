@@ -115,16 +115,9 @@ class SlotBookingService:
 
         now = time.time()
         with floor._lock:
-            t = (now - slot.expires_at)
-            if t < 0:
-                slot.parking_state = ParkingState.EMPTY
-                return None
-
             if slot.parking_state != ParkingState.BOOKED:
                 raise ValueError("Release request invalid. Seat is not booked.")
 
-            rate = VehicleRate.TWO_WHEELER.value if slot.vehicle_type == VehicleType.TWO_WHEELER else VehicleRate.FOUR_WHEELER.value
-            pending_amt = round(t * rate, 2)
             slot.expires_at = 0.0
             slot.vehicle_no = 'empty'
             slot.parking_state = ParkingState.EMPTY
@@ -133,11 +126,18 @@ class SlotBookingService:
             else:
                 floor.available_4w_slots.add(slot_id)
 
-            existing_slots = 0
             for i, (fid, slots) in enumerate(self.floor_queue):
                 if fid == floor_id:
-                    if slots+1 <= self.num_slots:
-                        self.floor_queue[i] = (fid, slots+1)
+                    if slots + 1 <= self.num_slots:
+                        self.floor_queue[i] = (fid, slots + 1)
+
+            t = (now - slot.expires_at)
+            if t < 0:
+                # vehicle going early, marking slot again as empty
+                return None
+
+            rate = VehicleRate.TWO_WHEELER.value if slot.vehicle_type == VehicleType.TWO_WHEELER else VehicleRate.FOUR_WHEELER.value
+            pending_amt = round(t * rate, 2)
 
         receipt = self.payment_strategy.pay(pending_amt, floor_id=floor_id, slot_id=slot_id)
         return receipt
