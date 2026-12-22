@@ -85,12 +85,12 @@ Deep Dive 1: Scaling Redis Geo (100K Writes/sec)
 Evolve your MVP drivers:active global key into geographically sharded keys, explain how moving drivers transition
 between cells, how border queries work, and how stale/offline drivers are evicted.
 
-- instead of using global key, we can use geographically sharded/partitioned key as drivers:<city>
+- instead of using global key, we can use geographically sharded/partitioned key as drivers:[city]
 - better will be using redis geohash command to generate geohash of the driver location and store the redis key as drivers:<geohash>
 - We can use redis georadius command to know if a driver is inside user's circle having radius of 3km and center as user's lat,lon.
-- when a driver transition from cell A to cell B, zrem drivers:<cell A> driver_id then geoadd drivers:<cell B> adds the driver to new cell.
-- store a lightweight new key as driver_status:<driver_id> --> {current_cell, status} with a TTL of 15sec in redis
-- Stale/offline drivers can be checked, if driver_status:<driver_id> key exists or not. if not then silently
+- when a driver transition from cell A to cell B, zrem drivers:[cell A] driver_id then geoadd drivers:[cell B] adds the driver to new cell.
+- store a lightweight new key as driver_status:[driver_id] --> {current_cell, status} with a TTL of 15sec in redis
+- Stale/offline drivers can be checked, if driver_status:[driver_id] key exists or not. if not then silently
   evict drivers using zrem
 - border_queries -> pick the rider's cell and upto its 8 neighbouring cells within 3 KM radius. merge the results of 
   geosearch from each cell.
