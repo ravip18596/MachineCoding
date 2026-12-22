@@ -80,7 +80,7 @@ Approach B: strict 7 character
 
 ## Architecture Design
 
-![img.png](assets/img.png)
+![img.png](../assets/img.png)
 
 
 
