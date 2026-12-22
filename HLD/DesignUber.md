@@ -63,7 +63,7 @@ Yearly = 365 * 8.6 TB = 3139 TB ~= 3.1 PB
 2. driver(id: PK, name, phone_number)
 3. vehicle(driver_id: PK, vehicle_no: PK, make, model, year)
 4. ride(ride_id: PK, user_id, driver_id, status, fare, src, dest, start_timestamp, end_timestamp)
-5. redis geoadd <key> <lon> <lat> <driver_id> (global key=drivers:active)
+5. redis geoadd drivers:active [lon] [lat] [driver_id]
 
 ### Data Flow
 1. Location service ingests driver location pings and start storing in redis cluster using geoadd
