@@ -76,7 +76,7 @@ Yearly = 365 * 8.6 TB = 3139 TB ~= 3.1 PB
 
 ### Architecture Diagram
 
-![DesignUber](assets/DesignUber.png)
+![DesignUber](../assets/DesignUber.png)
 
 ### Deep Dives
 
