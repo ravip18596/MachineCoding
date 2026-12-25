@@ -68,7 +68,7 @@ This task will be done by Search Completion Service on Cache miss.
 
 ## Architecture
 
-![img.png](assets/GoogleSearchTypeAheadV2.png)
+![img.png](../assets/GoogleSearchTypeAheadV2.png)
 
 
 
