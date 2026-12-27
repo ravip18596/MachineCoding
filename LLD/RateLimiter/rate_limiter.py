@@ -64,6 +64,7 @@ class RateLimiter:
         return self.strategy.allow_request(client_id)
 
 
+
 if __name__ == '__main__':
     limiter = RateLimiter(FixedWindowStrategy(max_requests=2, window_secs=5.0))
     for i in range(4):
