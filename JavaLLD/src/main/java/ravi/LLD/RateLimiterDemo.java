@@ -26,6 +26,7 @@ class FixedWindowStrategy implements RateLimiterStrategy{
         this.windowSeconds = windowSeconds;
     }
 
+
     @Override
     public boolean allowRequest(String clientId) {
         double now = System.currentTimeMillis() / 1000.0;
