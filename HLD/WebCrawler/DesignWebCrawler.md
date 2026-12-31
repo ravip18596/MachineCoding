@@ -47,7 +47,7 @@ handle URL and content deduplication, avoid spider traps, and prioritize fresh/i
 1. User submits request through /crawl_webpage API to web crawler service to crawl a given webpage
 2. Web crawl service fires an event to kafka message broker through crawl topic.
 3. Events are consumed by kafka consumers.
-4. Consumers crawl the webpage and extract all sub_webpages by parsing all <a href="{url}"> links
+4. Consumers crawl the webpage and extract all sub_webpages by parsing all a href="{url}" links
 5. Consumers stores the parsed content webpage wise in cassandra table crawled_webpage
 6. Consumers again produce unseen URLs back to kafka for crawling.
 7. Simultaneously consumers connect indexer service and it saves data in an elasticsearch index. (url, content)
@@ -55,7 +55,7 @@ handle URL and content deduplication, avoid spider traps, and prioritize fresh/i
 
 ### Architecture
 
-![img](assets/DesignWebCrawler.png)
+![img](../assets/DesignWebCrawler.png)
 
 ### Deep Dives
 
