@@ -69,8 +69,7 @@ class Seat:
     def hold_seat(self, user: User):
         with self._lock:
             if not self.is_available():
-                raise ValueError("Seat is not yet available")
-
+                raise ValueError("Seat is not available")
             self.locked_by = user
             self.expires_at = time.time() + 2.0
             self.status = SeatStatus.HOLD
@@ -78,21 +77,33 @@ class Seat:
     def book_seat(self, user: User):
         with self._lock:
             if self.status != SeatStatus.HOLD:
-                raise ValueError("Seat status is not on hold")
-            if self.locked_by.id == user.id and self.expires_at > time.time():
+                raise ValueError("Seat is not on hold for booking")
+
+            if self.locked_by.id != user.id:
+                raise ValueError("Booking request not from same user who currently holds the lock")
+
+            if self.expires_at > time.time():
                 self.status = SeatStatus.BOOKED
-                print(f"Seat:{self.id} Status: BOOKED")
+                print(f"Seat:{self.id} successfully booked")
             else:
-                raise ValueError("Hold expired or owned by another user")
+                self.expires_at = 0.
+                self.locked_by = None
+                self.status = SeatStatus.AVAILABLE
+                print(f"Seat: {self.id} is made available because hold expired")
+                self.hold_seat(user)
+                self.status = SeatStatus.BOOKED
+                print(f"Seat: {self.id} is booked")
 
     def release_seat(self):
         with self._lock:
             if self.status != SeatStatus.BOOKED:
-                raise ValueError("Seat Status is not BOOKED")
+                raise ValueError("Requested Seat is not booked")
+
             self.locked_by = None
             self.expires_at = 0.
-            print(f"Successfully released seat no: {self.id}")
             self.status = SeatStatus.AVAILABLE
+            print(f"Seat: {self.id} is made available")
+
 
 
 @dataclass
@@ -152,41 +163,36 @@ class UPIPayStrategy(PayStrategy):
 
 class SeatBookingService:
     def __init__(self, seat_amount_map: Dict[int, float], pay_strategy: PayStrategy):
-        self.seats = [Seat(id=i, amount=amount) for i, amount in seat_amount_map.items()]
+        self.seats = [Seat(i, amt) for i, amt in seat_amount_map.items()]
         self.seat_map = {seat.id: seat for seat in self.seats}
         self.pay_strategy = pay_strategy
 
     def book_seat(self, user: User, seat_no: int):
         if seat_no not in self.seat_map:
-            raise ValueError("incorrect seat no provided")
+            raise ValueError(f"Seat no:{seat_no} not in seat map")
         seat = self.seat_map[seat_no]
+
         if not seat.is_available():
-            raise ValueError(f"Asked seat no:{seat_no} is not available")
+            raise ValueError(f"Requested seat is not available")
 
         seat.hold_seat(user)
         receipt = self.pay_strategy.pay(seat.amount)
+        print(f"receipt: {receipt}")
         if receipt.status == PaymentStatus.SUCCESS:
-            print(f"Payment Receipt: {receipt}")
-            try:
-                seat.book_seat(user)
-            except Exception as e:
-                print(e)
-                seat.release_seat()
+            print("[Service] Payment successful. Proceeding to seat booking")
+            seat.book_seat(user)
         else:
+            print("[Service] Payment failed. Releasing seat back")
             seat.release_seat()
-
 
     def release_seat(self, seat_no: int):
         if seat_no not in self.seat_map:
-            raise ValueError("incorrect seat no provided")
+            raise ValueError(f"Seat no:{seat_no} not in seat map")
         seat = self.seat_map[seat_no]
-        if seat.is_available():
-            raise ValueError("Seat is already available")
 
         seat.release_seat()
         refund_receipt = self.pay_strategy.refund(seat.amount)
-        print(f"Refund Receipt: {refund_receipt}")
-        print(f"Seat:{seat_no} status: AVAILABLE")
+        print(f"Refund receipt: {refund_receipt}")
 
 
 
